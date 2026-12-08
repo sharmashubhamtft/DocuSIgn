@@ -1,736 +1,1558 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DocuSign · PDF Signing</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --ink:#0D0C0A;
-  --ink2:#4A4841;
-  --ink3:#9B988F;
-  --paper:#FAFAF7;
-  --paper2:#F2F1EC;
-  --paper3:#E8E6DF;
-  --accent:#1C4ED8;
-  --accent-light:#EEF2FF;
-  --accent-hover:#1D40B0;
-  --green:#15803D;
-  --green-light:#F0FDF4;
-  --red:#B91C1C;
-  --red-light:#FEF2F2;
-  --amber:#B45309;
-  --amber-light:#FFFBEB;
-  --border:#E2E0D8;
-  --r:10px;
-  --r-lg:16px;
-  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
-  --shadow-lg:0 4px 6px rgba(0,0,0,.05),0 10px 40px rgba(0,0,0,.08);
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuSign · PDF Signing</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
 
-body{
-  font-family:'DM Sans',sans-serif;
-  background:var(--paper);
-  color:var(--ink);
-  min-height:100vh;
-  padding:0;
-}
+    :root {
+      --ink: #0D0C0A;
+      --ink2: #4A4841;
+      --ink3: #9B988F;
+      --paper: #FAFAF7;
+      --paper2: #F2F1EC;
+      --paper3: #E8E6DF;
+      --accent: #1C4ED8;
+      --accent-light: #EEF2FF;
+      --accent-hover: #1D40B0;
+      --green: #15803D;
+      --green-light: #F0FDF4;
+      --red: #B91C1C;
+      --red-light: #FEF2F2;
+      --amber: #B45309;
+      --amber-light: #FFFBEB;
+      --border: #E2E0D8;
+      --r: 10px;
+      --r-lg: 16px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 16px rgba(0, 0, 0, .04);
+      --shadow-lg: 0 4px 6px rgba(0, 0, 0, .05), 0 10px 40px rgba(0, 0, 0, .08);
+    }
 
-/* ── Layout ── */
-.shell{display:grid;grid-template-columns:280px 1fr;min-height:100vh;}
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 0;
+    }
 
-/* ── Sidebar ── */
-.sidebar{
-  background:var(--ink);
-  color:#fff;
-  padding:2rem 1.5rem;
-  display:flex;
-  flex-direction:column;
-  gap:2rem;
-  position:sticky;top:0;height:100vh;overflow:auto;
-}
-.logo{display:flex;align-items:center;gap:.6rem;}
-.logo-mark{
-  width:36px;height:36px;background:var(--accent);border-radius:8px;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-}
-.logo-mark svg{color:#fff;}
-.logo-name{font-family:'Instrument Serif',serif;font-size:1.25rem;color:#fff;letter-spacing:-.01em;}
-.logo-name span{color:rgba(255,255,255,.4);}
+    /* ── Layout ── */
+    .shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
 
-.nav-section{display:flex;flex-direction:column;gap:.25rem;}
-.nav-label{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.5rem .75rem;margin-bottom:.25rem;}
-.nav-item{
-  display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;
-  border-radius:8px;font-size:.875rem;font-weight:400;color:rgba(255,255,255,.6);
-  cursor:pointer;transition:all .15s;border:none;background:transparent;width:100%;text-align:left;
-}
-.nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
-.nav-item.active{background:rgba(255,255,255,.1);color:#fff;font-weight:500;}
-.nav-item svg{opacity:.6;flex-shrink:0;}
-.nav-item.active svg{opacity:1;}
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--ink);
+      color: #fff;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
 
-.sidebar-footer{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08);}
-.api-status{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:rgba(255,255,255,.4);}
-.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280;}
-.status-dot.live{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.2);}
-.status-dot.error{background:#EF4444;}
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
 
-/* ── Main ── */
-.main{padding:2.5rem;display:flex;flex-direction:column;gap:2rem;overflow:auto;}
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-/* ── Page header ── */
-.page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
-.page-title{font-family:'Instrument Serif',serif;font-size:2rem;letter-spacing:-.02em;color:var(--ink);}
-.page-subtitle{font-size:.875rem;color:var(--ink3);margin-top:.25rem;}
+    .logo-mark svg {
+      color: #fff;
+    }
 
-/* ── Config card ── */
-.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--shadow);}
-.card-title{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
-.card-title svg{color:var(--accent);}
+    .logo-name {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.25rem;
+      color: #fff;
+      letter-spacing: -.01em;
+    }
 
-.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
-.field{display:flex;flex-direction:column;gap:.4rem;}
-.field.full{grid-column:1/-1;}
-label{font-size:.78rem;font-weight:500;color:var(--ink2);}
-input,select,textarea{
-  width:100%;padding:.6rem .85rem;
-  background:var(--paper);border:1px solid var(--border);border-radius:var(--r);
-  font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--ink);
-  outline:none;transition:border-color .15s,box-shadow .15s;
-}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(28,78,216,.1);}
-input::placeholder{color:var(--ink3);}
-textarea{resize:vertical;min-height:70px;}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239B988F' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85rem center;padding-right:2.5rem;}
-.field-hint{font-size:.72rem;color:var(--ink3);margin-top:.2rem;}
+    .logo-name span {
+      color: rgba(255, 255, 255, .4);
+    }
 
-/* Toggle */
-.toggle-row{display:flex;align-items:center;gap:.75rem;}
-.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
-.toggle input{opacity:0;width:0;height:0;position:absolute;}
-.toggle-slider{
-  position:absolute;inset:0;border-radius:22px;
-  background:var(--paper3);cursor:pointer;transition:.2s;
-}
-.toggle-slider::before{
-  content:'';position:absolute;width:16px;height:16px;border-radius:50%;
-  background:#fff;left:3px;top:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15);
-}
-.toggle input:checked + .toggle-slider{background:var(--accent);}
-.toggle input:checked + .toggle-slider::before{transform:translateX(18px);}
-.toggle-label{font-size:.83rem;color:var(--ink2);}
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
 
-/* ── Upload zone ── */
-.upload-zone{
-  border:2px dashed var(--border);border-radius:var(--r-lg);
-  padding:2.5rem;text-align:center;cursor:pointer;
-  transition:all .2s;background:var(--paper);position:relative;
-}
-.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent);background:var(--accent-light);}
-.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.upload-icon{
-  width:52px;height:52px;background:var(--paper2);border-radius:12px;
-  display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;
-  border:1px solid var(--border);
-}
-.upload-title{font-family:'Instrument Serif',serif;font-size:1.15rem;color:var(--ink);margin-bottom:.35rem;}
-.upload-hint{font-size:.8rem;color:var(--ink3);}
-.upload-types{margin-top:.75rem;display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap;}
-.type-chip{background:var(--paper2);border:1px solid var(--border);border-radius:4px;padding:.15rem .5rem;font-size:.7rem;font-family:'DM Mono',monospace;color:var(--ink2);}
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .3);
+      padding: .5rem .75rem;
+      margin-bottom: .25rem;
+    }
 
-/* File preview */
-.file-preview{display:none;align-items:center;gap:.85rem;padding:1rem;background:var(--green-light);border:1px solid #BBF7D0;border-radius:var(--r);}
-.file-preview.show{display:flex;}
-.file-icon{width:38px;height:38px;background:#fff;border-radius:8px;border:1px solid #BBF7D0;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.file-name{font-size:.875rem;font-weight:500;color:var(--green);}
-.file-size{font-size:.75rem;color:var(--ink3);}
-.file-remove{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--ink3);padding:.25rem;border-radius:4px;transition:color .15s;}
-.file-remove:hover{color:var(--red);}
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+      font-size: .875rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      transition: all .15s;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
 
-/* ── Signers ── */
-.signers-list{display:flex;flex-direction:column;gap:.75rem;}
-.signer-row{display:grid;grid-template-columns:1fr 1fr auto;gap:.75rem;align-items:end;padding:.85rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--r);}
-.signer-num{font-size:.72rem;font-family:'DM Mono',monospace;font-weight:500;color:var(--ink3);margin-bottom:.4rem;}
-.btn-remove-signer{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
-.btn-remove-signer:hover{border-color:var(--red);color:var(--red);background:var(--red-light);}
-.btn-add-signer{
-  display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1rem;
-  background:var(--paper);border:1px dashed var(--border);border-radius:var(--r);
-  font-size:.83rem;font-weight:500;color:var(--ink3);cursor:pointer;
-  transition:all .15s;margin-top:.5rem;
-}
-.btn-add-signer:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-item:hover {
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+    }
 
-/* ── Buttons ── */
-.btn{
-  display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.35rem;
-  border-radius:var(--r);border:none;font-family:'DM Sans',sans-serif;
-  font-size:.875rem;font-weight:500;cursor:pointer;transition:all .15s;
-}
-.btn-primary{background:var(--accent);color:#fff;}
-.btn-primary:hover{background:var(--accent-hover);}
-.btn-primary:active{transform:scale(.98);}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
-.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--border);}
-.btn-ghost:hover{background:var(--paper2);}
-.btn-lg{padding:.8rem 1.75rem;font-size:.95rem;}
+    .nav-item.active {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      font-weight: 500;
+    }
 
-.btn-spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
-.btn-spinner.show{display:block;}
-@keyframes spin{to{transform:rotate(360deg)}}
+    .nav-item svg {
+      opacity: .6;
+      flex-shrink: 0;
+    }
 
-/* ── Steps indicator ── */
-.steps{display:flex;align-items:center;gap:0;margin-bottom:.5rem;}
-.step{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--ink3);font-weight:400;}
-.step.active{color:var(--accent);font-weight:500;}
-.step.done{color:var(--green);}
-.step-num{
-  width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);
-  display:flex;align-items:center;justify-content:center;font-size:.7rem;
-  font-family:'DM Mono',monospace;flex-shrink:0;
-}
-.step.active .step-num{border-color:var(--accent);background:var(--accent);color:#fff;}
-.step.done .step-num{border-color:var(--green);background:var(--green);color:#fff;}
-.step-line{flex:1;height:1px;background:var(--border);margin:0 .5rem;}
-.step-line.done{background:var(--green);}
+    .nav-item.active svg {
+      opacity: 1;
+    }
 
-/* ── Result panel ── */
-.result-panel{display:none;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:2rem;box-shadow:var(--shadow);}
-.result-panel.show{display:block;}
-.result-success{text-align:center;padding:1.5rem 0;}
-.result-icon{width:64px;height:64px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;}
-.result-title{font-family:'Instrument Serif',serif;font-size:1.5rem;color:var(--ink);margin-bottom:.5rem;}
-.result-sub{font-size:.875rem;color:var(--ink3);max-width:400px;margin:0 auto 1.75rem;}
-.result-details{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;text-align:left;display:grid;gap:.6rem;}
-.detail-row{display:flex;justify-content:space-between;align-items:center;font-size:.83rem;}
-.detail-label{color:var(--ink3);}
-.detail-value{font-family:'DM Mono',monospace;font-weight:500;color:var(--ink);font-size:.78rem;word-break:break-all;max-width:60%;text-align:right;}
-.detail-value.green{color:var(--green);}
-.signing-url-box{margin-top:1.5rem;padding:1rem;background:var(--accent-light);border:1px solid #C7D2FE;border-radius:var(--r);}
-.signing-url-label{font-size:.75rem;font-weight:500;color:var(--accent);margin-bottom:.4rem;}
-.signing-url{font-size:.78rem;font-family:'DM Mono',monospace;color:var(--accent);word-break:break-all;line-height:1.5;}
-.btn-open-sign{margin-top:.75rem;background:var(--accent);color:#fff;width:100%;justify-content:center;}
-.btn-open-sign:hover{background:var(--accent-hover);}
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+    }
 
-/* ── Alert/toast ── */
-.alert{display:none;align-items:flex-start;gap:.75rem;padding:.9rem 1rem;border-radius:var(--r);margin-bottom:1rem;font-size:.85rem;}
-.alert.show{display:flex;}
-.alert-error{background:var(--red-light);border:1px solid #FECACA;color:var(--red);}
-.alert-warn{background:var(--amber-light);border:1px solid #FDE68A;color:var(--amber);}
-.alert-info{background:var(--accent-light);border:1px solid #C7D2FE;color:var(--accent);}
-.alert svg{flex-shrink:0;margin-top:1px;}
+    .api-status {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .75rem;
+      color: rgba(255, 255, 255, .4);
+    }
 
-/* ── Envelope history ── */
-.envelope-list{display:flex;flex-direction:column;gap:.5rem;}
-.envelope-item{
-  display:grid;grid-template-columns:auto 1fr auto;gap:.85rem;align-items:center;
-  padding:.85rem 1rem;background:var(--paper);border:1px solid var(--border);
-  border-radius:var(--r);font-size:.83rem;
-}
-.envelope-icon{width:32px;height:32px;background:#fff;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;}
-.envelope-id{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--ink3);}
-.envelope-subject{font-weight:500;color:var(--ink);font-size:.83rem;}
-.env-status{padding:.2rem .6rem;border-radius:4px;font-size:.72rem;font-weight:500;}
-.env-status.sent{background:#DBEAFE;color:#1D40B0;}
-.env-status.completed{background:var(--green-light);color:var(--green);}
-.env-status.voided{background:var(--red-light);color:var(--red);}
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6B7280;
+    }
 
-.empty-state{text-align:center;padding:2.5rem;color:var(--ink3);}
-.empty-state svg{opacity:.3;margin-bottom:.75rem;}
-.empty-state p{font-size:.875rem;}
+    .status-dot.live {
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .2);
+    }
 
-/* ── Responsive ── */
-@media(max-width:768px){
-  .shell{grid-template-columns:1fr;}
-  .sidebar{position:static;height:auto;}
-  .config-grid{grid-template-columns:1fr;}
-  .signer-row{grid-template-columns:1fr;}
-}
+    .status-dot.error {
+      background: #EF4444;
+    }
 
-/* ── Sections ── */
-.section{display:none;}
-.section.active{display:flex;flex-direction:column;gap:1.5rem;}
-</style>
+    /* ── Main ── */
+    .main {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      overflow: auto;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2rem;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      font-size: .875rem;
+      color: var(--ink3);
+      margin-top: .25rem;
+    }
+
+    /* ── Config card ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: .8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--ink3);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .card-title svg {
+      color: var(--accent);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .field.full {
+      grid-column: 1/-1;
+    }
+
+    label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--ink2);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: .6rem .85rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .875rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(28, 78, 216, .1);
+    }
+
+    input::placeholder {
+      color: var(--ink3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239B988F' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .85rem center;
+      padding-right: 2.5rem;
+    }
+
+    .field-hint {
+      font-size: .72rem;
+      color: var(--ink3);
+      margin-top: .2rem;
+    }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      background: var(--paper3);
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      left: 3px;
+      top: 3px;
+      transition: .2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+    }
+
+    .toggle input:checked+.toggle-slider {
+      background: var(--accent);
+    }
+
+    .toggle input:checked+.toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    .toggle-label {
+      font-size: .83rem;
+      color: var(--ink2);
+    }
+
+    /* ── Upload zone ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--r-lg);
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--paper);
+      position: relative;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .upload-zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--paper2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .upload-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      margin-bottom: .35rem;
+    }
+
+    .upload-hint {
+      font-size: .8rem;
+      color: var(--ink3);
+    }
+
+    .upload-types {
+      margin-top: .75rem;
+      display: flex;
+      justify-content: center;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    .type-chip {
+      background: var(--paper2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .15rem .5rem;
+      font-size: .7rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--ink2);
+    }
+
+    /* File preview */
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: .85rem;
+      padding: 1rem;
+      background: var(--green-light);
+      border: 1px solid #BBF7D0;
+      border-radius: var(--r);
+    }
+
+    .file-preview.show {
+      display: flex;
+    }
+
+    .file-icon {
+      width: 38px;
+      height: 38px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #BBF7D0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--green);
+    }
+
+    .file-size {
+      font-size: .75rem;
+      color: var(--ink3);
+    }
+
+    .file-remove {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink3);
+      padding: .25rem;
+      border-radius: 4px;
+      transition: color .15s;
+    }
+
+    .file-remove:hover {
+      color: var(--red);
+    }
+
+    /* ── Signers ── */
+    .signers-list {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+
+    .signer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: .75rem;
+      align-items: end;
+      padding: .85rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+
+    .signer-num {
+      font-size: .72rem;
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      color: var(--ink3);
+      margin-bottom: .4rem;
+    }
+
+    .btn-remove-signer {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-signer:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-light);
+    }
+
+    .btn-add-signer {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1rem;
+      background: var(--paper);
+      border: 1px dashed var(--border);
+      border-radius: var(--r);
+      font-size: .83rem;
+      font-weight: 500;
+      color: var(--ink3);
+      cursor: pointer;
+      transition: all .15s;
+      margin-top: .5rem;
+    }
+
+    .btn-add-signer:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.35rem;
+      border-radius: var(--r);
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--paper2);
+    }
+
+    .btn-lg {
+      padding: .8rem 1.75rem;
+      font-size: .95rem;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .btn-spinner.show {
+      display: block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* ── Steps indicator ── */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: .5rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .8rem;
+      color: var(--ink3);
+      font-weight: 400;
+    }
+
+    .step.active {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .step.done {
+      color: var(--green);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      font-family: 'DM Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    .step.active .step-num {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .step.done .step-num {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .step-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin: 0 .5rem;
+    }
+
+    .step-line.done {
+      background: var(--green);
+    }
+
+    /* ── Result panel ── */
+    .result-panel {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .result-panel.show {
+      display: block;
+    }
+
+    .result-success {
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .result-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+
+    .result-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.5rem;
+      color: var(--ink);
+      margin-bottom: .5rem;
+    }
+
+    .result-sub {
+      font-size: .875rem;
+      color: var(--ink3);
+      max-width: 400px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .result-details {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1rem 1.25rem;
+      text-align: left;
+      display: grid;
+      gap: .6rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .83rem;
+    }
+
+    .detail-label {
+      color: var(--ink3);
+    }
+
+    .detail-value {
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      color: var(--ink);
+      font-size: .78rem;
+      word-break: break-all;
+      max-width: 60%;
+      text-align: right;
+    }
+
+    .detail-value.green {
+      color: var(--green);
+    }
+
+    .signing-url-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: var(--accent-light);
+      border: 1px solid #C7D2FE;
+      border-radius: var(--r);
+    }
+
+    .signing-url-label {
+      font-size: .75rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: .4rem;
+    }
+
+    .signing-url {
+      font-size: .78rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .btn-open-sign {
+      margin-top: .75rem;
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-open-sign:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ── Alert/toast ── */
+    .alert {
+      display: none;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .9rem 1rem;
+      border-radius: var(--r);
+      margin-bottom: 1rem;
+      font-size: .85rem;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-error {
+      background: var(--red-light);
+      border: 1px solid #FECACA;
+      color: var(--red);
+    }
+
+    .alert-warn {
+      background: var(--amber-light);
+      border: 1px solid #FDE68A;
+      color: var(--amber);
+    }
+
+    .alert-info {
+      background: var(--accent-light);
+      border: 1px solid #C7D2FE;
+      color: var(--accent);
+    }
+
+    .alert svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── Envelope history ── */
+    .envelope-list {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .envelope-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .85rem;
+      align-items: center;
+      padding: .85rem 1rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-size: .83rem;
+    }
+
+    .envelope-icon {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-id {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--ink3);
+    }
+
+    .envelope-subject {
+      font-weight: 500;
+      color: var(--ink);
+      font-size: .83rem;
+    }
+
+    .env-status {
+      padding: .2rem .6rem;
+      border-radius: 4px;
+      font-size: .72rem;
+      font-weight: 500;
+    }
+
+    .env-status.sent {
+      background: #DBEAFE;
+      color: #1D40B0;
+    }
+
+    .env-status.completed {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .env-status.voided {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--ink3);
+    }
+
+    .empty-state svg {
+      opacity: .3;
+      margin-bottom: .75rem;
+    }
+
+    .empty-state p {
+      font-size: .875rem;
+    }
+
+    /* ── Responsive ── */
+    @media(max-width:768px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .signer-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Sections ── */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+  </style>
 </head>
+
 <body>
-<div class="shell">
+  <div class="shell">
 
-<!-- ── Sidebar ── -->
-<aside class="sidebar">
-  <div class="logo">
-    <div class="logo-mark">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-    </div>
-    <div class="logo-name">Docu<span>Portal</span></div>
-  </div>
-
-  <nav class="nav-section">
-    <div class="nav-label">Workflow</div>
-    <button class="nav-item active" onclick="showSection('send')" id="nav-send">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      Send for Signing
-    </button>
-    <button class="nav-item" onclick="showSection('envelopes')" id="nav-envelopes">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z"/><polyline points="15 9 18 9 18 11"/><path d="M6.5 5C6 3.5 7.5 2 9 2h6c1.5 0 3 1.5 2.5 3"/><line x1="2" y1="14" x2="22" y2="14"/></svg>
-      Envelopes
-    </button>
-    <button class="nav-item" onclick="showSection('config')" id="nav-config">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>
-      API Config
-    </button>
-  </nav>
-
-  <div class="sidebar-footer">
-    <div class="api-status">
-      <div class="status-dot" id="statusDot"></div>
-      <span id="statusText">Not connected</span>
-    </div>
-    <div style="margin-top:.5rem;font-size:.72rem;color:rgba(255,255,255,.2);font-family:'DM Mono',monospace;" id="accountIdDisplay"></div>
-  </div>
-</aside>
-
-<!-- ── Main ── -->
-<main class="main">
-
-  <!-- ═══ SEND SECTION ═══ -->
-  <div class="section active" id="section-send">
-
-    <div class="page-header">
-      <div>
-        <div class="page-title">Send for Signing</div>
-        <div class="page-subtitle">Upload a PDF and collect signatures via DocuSign</div>
-      </div>
-      <div class="steps">
-        <div class="step active" id="step1"><div class="step-num">1</div> Configure</div>
-        <div class="step-line" id="line1"></div>
-        <div class="step" id="step2"><div class="step-num">2</div> Upload</div>
-        <div class="step-line" id="line2"></div>
-        <div class="step" id="step3"><div class="step-num">3</div> Send</div>
-      </div>
-    </div>
-
-    <!-- Alert -->
-    <div class="alert" id="sendAlert">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span id="sendAlertMsg"></span>
-    </div>
-
-    <!-- Email Subject -->
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Envelope Details
-      </div>
-      <div class="config-grid">
-        <div class="field full">
-          <label>Email Subject</label>
-          <input type="text" id="emailSubject" placeholder="Please sign this document" value="Please review and sign this document">
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
         </div>
-        <div class="field full">
-          <label>Email Message (optional)</label>
-          <textarea id="emailBody" placeholder="Please review and sign the attached document at your earliest convenience.">Please review and sign the attached document at your earliest convenience.</textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- PDF Upload -->
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        PDF Document
+        <div class="logo-name">Docu<span>Portal</span></div>
       </div>
 
-      <div class="upload-zone" id="uploadZone">
-        <input type="file" id="pdfInput" accept=".pdf,application/pdf" onchange="handleFile(event)">
-        <div class="upload-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9B988F" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </div>
-        <div class="upload-title">Drop your PDF here</div>
-        <div class="upload-hint">or click to browse from your computer</div>
-        <div class="upload-types">
-          <span class="type-chip">.pdf</span>
-        </div>
-      </div>
-
-      <div class="file-preview" id="filePreview">
-        <div class="file-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        </div>
-        <div>
-          <div class="file-name" id="fileName">—</div>
-          <div class="file-size" id="fileSize">—</div>
-        </div>
-        <button class="file-remove" onclick="removeFile()" title="Remove">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <nav class="nav-section">
+        <div class="nav-label">Workflow</div>
+        <button class="nav-item active" onclick="showSection('send')" id="nav-send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+          Send for Signing
         </button>
-      </div>
-    </div>
+        <button class="nav-item" onclick="showSection('envelopes')" id="nav-envelopes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z" />
+            <polyline points="15 9 18 9 18 11" />
+            <path d="M6.5 5C6 3.5 7.5 2 9 2h6c1.5 0 3 1.5 2.5 3" />
+            <line x1="2" y1="14" x2="22" y2="14" />
+          </svg>
+          Envelopes
+        </button>
+        <button class="nav-item" onclick="showSection('config')" id="nav-config">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07" />
+          </svg>
+          API Config
+        </button>
+      </nav>
 
-    <!-- Signers -->
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Signers
-      </div>
-      <div class="signers-list" id="signersList"></div>
-      <button class="btn-add-signer" onclick="addSigner()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add another signer
-      </button>
-    </div>
-
-    <!-- Options -->
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-        Options
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.85rem;">
-        <label class="toggle-row">
-          <div class="toggle"><input type="checkbox" id="optEmbedded" checked><div class="toggle-slider"></div></div>
-          <span class="toggle-label">Generate embedded signing URL (return URL for in-app signing)</span>
-        </label>
-        <label class="toggle-row">
-          <div class="toggle"><input type="checkbox" id="optEmailNotify" checked><div class="toggle-slider"></div></div>
-          <span class="toggle-label">Send email notification to signers</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Submit -->
-    <div style="display:flex;justify-content:flex-end;">
-      <button class="btn btn-primary btn-lg" id="sendBtn" onclick="sendEnvelope()">
-        <div class="btn-spinner" id="sendSpinner"></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sendIcon"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        Send Envelope
-      </button>
-    </div>
-
-    <!-- Result -->
-    <div class="result-panel" id="resultPanel">
-      <div class="result-success">
-        <div class="result-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <div class="sidebar-footer">
+        <div class="api-status">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText">Not connected</span>
         </div>
-        <div class="result-title">Envelope Sent!</div>
-        <div class="result-sub">Your document has been submitted to DocuSign for signing.</div>
-        <div class="result-details">
-          <div class="detail-row"><span class="detail-label">Envelope ID</span><span class="detail-value" id="resEnvelopeId">—</span></div>
-          <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value green" id="resStatus">—</span></div>
-          <div class="detail-row"><span class="detail-label">Created</span><span class="detail-value" id="resCreated">—</span></div>
-          <div class="detail-row"><span class="detail-label">Signers</span><span class="detail-value" id="resSigners">—</span></div>
+        <div style="margin-top:.5rem;font-size:.72rem;color:rgba(255,255,255,.2);font-family:'DM Mono',monospace;"
+          id="accountIdDisplay"></div>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main">
+
+      <!-- ═══ SEND SECTION ═══ -->
+      <div class="section active" id="section-send">
+
+        <div class="page-header">
+          <div>
+            <div class="page-title">Send for Signing</div>
+            <div class="page-subtitle">Upload a PDF and collect signatures via DocuSign</div>
+          </div>
+          <div class="steps">
+            <div class="step active" id="step1">
+              <div class="step-num">1</div> Configure
+            </div>
+            <div class="step-line" id="line1"></div>
+            <div class="step" id="step2">
+              <div class="step-num">2</div> Upload
+            </div>
+            <div class="step-line" id="line2"></div>
+            <div class="step" id="step3">
+              <div class="step-num">3</div> Send
+            </div>
+          </div>
         </div>
-        <div class="signing-url-box" id="signingUrlBox" style="display:none">
-          <div class="signing-url-label">🔗 Embedded Signing URL</div>
-          <div class="signing-url" id="signingUrlText">—</div>
-          <button class="btn btn-open-sign" onclick="openSigningUrl()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Open Signing Page
+
+        <!-- Alert -->
+        <div class="alert" id="sendAlert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="sendAlertMsg"></span>
+        </div>
+
+        <!-- Email Subject -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            Envelope Details
+          </div>
+          <div class="config-grid">
+            <div class="field full">
+              <label>Email Subject</label>
+              <input type="text" id="emailSubject" placeholder="Please sign this document"
+                value="Please review and sign this document">
+            </div>
+            <div class="field full">
+              <label>Email Message (optional)</label>
+              <textarea id="emailBody"
+                placeholder="Please review and sign the attached document at your earliest convenience.">Please review and sign the attached document at your earliest convenience.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF Upload -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            PDF Document
+          </div>
+
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" onchange="handleFile(event)">
+            <div class="upload-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9B988F" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <div class="upload-title">Drop your PDF here</div>
+            <div class="upload-hint">or click to browse from your computer</div>
+            <div class="upload-types">
+              <span class="type-chip">.pdf</span>
+            </div>
+          </div>
+
+          <div class="file-preview" id="filePreview">
+            <div class="file-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+            </div>
+            <div>
+              <div class="file-name" id="fileName">—</div>
+              <div class="file-size" id="fileSize">—</div>
+            </div>
+            <button class="file-remove" onclick="removeFile()" title="Remove">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Signers -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Signers
+          </div>
+          <div class="signers-list" id="signersList"></div>
+          <button class="btn-add-signer" onclick="addSigner()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add another signer
           </button>
         </div>
-        <button class="btn btn-ghost" style="margin-top:1rem;" onclick="resetForm()">Send another document</button>
+
+        <!-- Options -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
+            </svg>
+            Options
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.85rem;">
+            <label class="toggle-row">
+              <div class="toggle"><input type="checkbox" id="optEmbedded" checked>
+                <div class="toggle-slider"></div>
+              </div>
+              <span class="toggle-label">Generate embedded signing URL (return URL for in-app signing)</span>
+            </label>
+            <label class="toggle-row">
+              <div class="toggle"><input type="checkbox" id="optEmailNotify" checked>
+                <div class="toggle-slider"></div>
+              </div>
+              <span class="toggle-label">Send email notification to signers</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary btn-lg" id="sendBtn" onclick="sendEnvelope()">
+            <div class="btn-spinner" id="sendSpinner"></div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              id="sendIcon">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            Send Envelope
+          </button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-panel" id="resultPanel">
+          <div class="result-success">
+            <div class="result-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="result-title">Envelope Sent!</div>
+            <div class="result-sub">Your document has been submitted to DocuSign for signing.</div>
+            <div class="result-details">
+              <div class="detail-row"><span class="detail-label">Envelope ID</span><span class="detail-value"
+                  id="resEnvelopeId">—</span></div>
+              <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value green"
+                  id="resStatus">—</span></div>
+              <div class="detail-row"><span class="detail-label">Created</span><span class="detail-value"
+                  id="resCreated">—</span></div>
+              <div class="detail-row"><span class="detail-label">Signers</span><span class="detail-value"
+                  id="resSigners">—</span></div>
+            </div>
+            <div class="signing-url-box" id="signingUrlBox" style="display:none">
+              <div class="signing-url-label">🔗 Embedded Signing URL</div>
+              <div class="signing-url" id="signingUrlText">—</div>
+              <button class="btn btn-open-sign" onclick="openSigningUrl()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                Open Signing Page
+              </button>
+            </div>
+            <button class="btn btn-ghost" style="margin-top:1rem;" onclick="resetForm()">Send another document</button>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <!-- ═══ ENVELOPES SECTION ═══ -->
+      <div class="section" id="section-envelopes">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Envelopes</div>
+            <div class="page-subtitle">Recent envelopes from your DocuSign account</div>
+          </div>
+          <button class="btn btn-ghost" onclick="loadEnvelopes()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            Refresh
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Envelopes</div>
+          <div id="envelopeListWrap">
+            <div class="empty-state">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z" />
+                <polyline points="15 9 18 9 18 11" />
+                <path d="M6.5 5C6 3.5 7.5 2 9 2h6c1.5 0 3 1.5 2.5 3" />
+                <line x1="2" y1="14" x2="22" y2="14" />
+              </svg>
+              <p>Load your API config and click Refresh</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CONFIG SECTION ═══ -->
+      <div class="section" id="section-config">
+        <div class="page-header">
+          <div>
+            <div class="page-title">API Configuration</div>
+            <div class="page-subtitle">Connect your DocuSign developer account</div>
+          </div>
+        </div>
+
+        <div class="alert alert-warn show">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Credentials are stored only in your browser's session memory — never sent to any server other than
+            DocuSign.</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            DocuSign Credentials
+          </div>
+          <div class="config-grid">
+            <div class="field full">
+              <label>Environment</label>
+              <select id="cfgEnv" onchange="updateBaseUrl()">
+                <option value="demo">Demo / Sandbox (demo.docusign.net)</option>
+                <option value="prod">Production (www.docusign.net)</option>
+              </select>
+              <div class="field-hint">Use Demo for testing. Get a free sandbox at developers.docusign.com</div>
+            </div>
+            <div class="field full">
+              <label>Access Token</label>
+              <input type="password" id="cfgToken" placeholder="eyJ0eXAiOiJKV1Qi..." autocomplete="off">
+              <div class="field-hint">OAuth 2.0 Bearer token — from the DocuSign developer portal → Apps &amp; Keys →
+                <strong>Generate Token</strong>
+              </div>
+            </div>
+            <div class="field">
+              <label>Integrator Key <span
+                  style="color:var(--red);font-size:.7rem;font-weight:600;">REQUIRED</span></label>
+              <input type="text" id="cfgIntegratorKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                autocomplete="off">
+              <div class="field-hint">Also called "Client ID" — found on the Apps &amp; Keys page next to your app name
+              </div>
+            </div>
+            <div class="field">
+              <label>Account ID</label>
+              <input type="text" id="cfgAccountId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                autocomplete="off">
+              <div class="field-hint">Your "API Account ID" — also on the Apps &amp; Keys page</div>
+            </div>
+            <div class="field full">
+              <label>Signer Return URL (for embedded signing)</label>
+              <input type="text" id="cfgReturnUrl" value="https://example.com/signing-complete"
+                placeholder="https://yoursite.com/signed">
+              <div class="field-hint">URL DocuSign redirects to after the signer completes. Can be any URL for testing.
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveConfig()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Save & Test Connection
+            </button>
+            <button class="btn btn-ghost" onclick="clearConfig()">Clear</button>
+          </div>
+          <div class="alert" id="cfgAlert" style="margin-top:1rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="cfgAlertMsg"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Quick Start Guide</div>
+          <div style="display:flex;flex-direction:column;gap:1rem;font-size:.875rem;color:var(--ink2);line-height:1.6;">
+            <div style="display:flex;gap:.85rem;">
+              <div
+                style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                1</div>
+              <div><strong>Create a sandbox account</strong> at <a href="https://developers.docusign.com"
+                  target="_blank" style="color:var(--accent)">developers.docusign.com</a> — it's free.</div>
+            </div>
+            <div style="display:flex;gap:.85rem;">
+              <div
+                style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                2</div>
+              <div>Go to <strong>Apps &amp; Keys</strong>. Under your app, copy the <strong>Integration Key</strong>
+                (Client ID) — a UUID like <code
+                  style="font-family:'DM Mono',monospace;font-size:.78rem;background:var(--paper2);padding:.1rem .35rem;border-radius:4px;">xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</code>.
+              </div>
+            </div>
+            <div style="display:flex;gap:.85rem;">
+              <div
+                style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                3</div>
+              <div>On the same page click <strong>"Generate Token"</strong> (in the User Application Token section) →
+                copy the access token. <em>It expires in ~8 hours.</em></div>
+            </div>
+            <div style="display:flex;gap:.85rem;">
+              <div
+                style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                4</div>
+              <div>Also copy your <strong>API Account ID</strong> shown on that same page.</div>
+            </div>
+            <div style="display:flex;gap:.85rem;">
+              <div
+                style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                5</div>
+              <div>Paste <strong>all three values</strong> into the fields above, click <strong>Save &amp; Test
+                  Connection</strong>, then go to Send for Signing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
   </div>
 
-  <!-- ═══ ENVELOPES SECTION ═══ -->
-  <div class="section" id="section-envelopes">
-    <div class="page-header">
-      <div>
-        <div class="page-title">Envelopes</div>
-        <div class="page-subtitle">Recent envelopes from your DocuSign account</div>
-      </div>
-      <button class="btn btn-ghost" onclick="loadEnvelopes()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        Refresh
-      </button>
-    </div>
-    <div class="card">
-      <div class="card-title">Recent Envelopes</div>
-      <div id="envelopeListWrap">
-        <div class="empty-state">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z"/><polyline points="15 9 18 9 18 11"/><path d="M6.5 5C6 3.5 7.5 2 9 2h6c1.5 0 3 1.5 2.5 3"/><line x1="2" y1="14" x2="22" y2="14"/></svg>
-          <p>Load your API config and click Refresh</p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <script>
+    // ── Config state ──────────────────────────────────────
+    let cfg = {
+      token: '',
+      integratorKey: '',
+      accountId: '',
+      env: 'demo',
+      returnUrl: 'https://example.com/signing-complete'
+    };
 
-  <!-- ═══ CONFIG SECTION ═══ -->
-  <div class="section" id="section-config">
-    <div class="page-header">
-      <div>
-        <div class="page-title">API Configuration</div>
-        <div class="page-subtitle">Connect your DocuSign developer account</div>
-      </div>
-    </div>
+    let pdfFile = null;
+    let signerCount = 0;
+    let lastEnvelopeId = null;
+    let lastSigningUrl = null;
 
-    <div class="alert alert-warn show">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <span>Credentials are stored only in your browser's session memory — never sent to any server other than DocuSign.</span>
-    </div>
+    function baseUrl() {
+      return cfg.env === 'demo'
+        ? 'https://demo.docusign.net/restapi/v2.1'
+        : 'https://www.docusign.net/restapi/v2.1';
+    }
 
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        DocuSign Credentials
-      </div>
-      <div class="config-grid">
-        <div class="field full">
-          <label>Environment</label>
-          <select id="cfgEnv" onchange="updateBaseUrl()">
-            <option value="demo">Demo / Sandbox (demo.docusign.net)</option>
-            <option value="prod">Production (www.docusign.net)</option>
-          </select>
-          <div class="field-hint">Use Demo for testing. Get a free sandbox at developers.docusign.com</div>
-        </div>
-        <div class="field full">
-          <label>Access Token</label>
-          <input type="password" id="cfgToken" placeholder="eyJ0eXAiOiJKV1Qi..." autocomplete="off">
-          <div class="field-hint">OAuth 2.0 Bearer token — from the DocuSign developer portal → Apps &amp; Keys → <strong>Generate Token</strong></div>
-        </div>
-        <div class="field">
-          <label>Integrator Key <span style="color:var(--red);font-size:.7rem;font-weight:600;">REQUIRED</span></label>
-          <input type="text" id="cfgIntegratorKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
-          <div class="field-hint">Also called "Client ID" — found on the Apps &amp; Keys page next to your app name</div>
-        </div>
-        <div class="field">
-          <label>Account ID</label>
-          <input type="text" id="cfgAccountId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
-          <div class="field-hint">Your "API Account ID" — also on the Apps &amp; Keys page</div>
-        </div>
-        <div class="field full">
-          <label>Signer Return URL (for embedded signing)</label>
-          <input type="text" id="cfgReturnUrl" value="https://example.com/signing-complete" placeholder="https://yoursite.com/signed">
-          <div class="field-hint">URL DocuSign redirects to after the signer completes. Can be any URL for testing.</div>
-        </div>
-      </div>
-      <div style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="saveConfig()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-          Save & Test Connection
-        </button>
-        <button class="btn btn-ghost" onclick="clearConfig()">Clear</button>
-      </div>
-      <div class="alert" id="cfgAlert" style="margin-top:1rem;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span id="cfgAlertMsg"></span>
-      </div>
-    </div>
+    // ── Init ──────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      // Load from sessionStorage
+      const saved = sessionStorage.getItem('ds_cfg');
+      if (saved) {
+        try {
+          Object.assign(cfg, JSON.parse(saved));
+          document.getElementById('cfgToken').value = cfg.token;
+          document.getElementById('cfgIntegratorKey').value = cfg.integratorKey || '';
+          document.getElementById('cfgAccountId').value = cfg.accountId;
+          document.getElementById('cfgEnv').value = cfg.env;
+          document.getElementById('cfgReturnUrl').value = cfg.returnUrl;
+          updateStatusDot(true);
+        } catch (e) { }
+      }
+      addSigner(); // start with one signer row
+      setupDragDrop();
+    });
 
-    <div class="card">
-      <div class="card-title">Quick Start Guide</div>
-      <div style="display:flex;flex-direction:column;gap:1rem;font-size:.875rem;color:var(--ink2);line-height:1.6;">
-        <div style="display:flex;gap:.85rem;">
-          <div style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">1</div>
-          <div><strong>Create a sandbox account</strong> at <a href="https://developers.docusign.com" target="_blank" style="color:var(--accent)">developers.docusign.com</a> — it's free.</div>
-        </div>
-        <div style="display:flex;gap:.85rem;">
-          <div style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</div>
-          <div>Go to <strong>Apps &amp; Keys</strong>. Under your app, copy the <strong>Integration Key</strong> (Client ID) — a UUID like <code style="font-family:'DM Mono',monospace;font-size:.78rem;background:var(--paper2);padding:.1rem .35rem;border-radius:4px;">xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</code>.</div>
-        </div>
-        <div style="display:flex;gap:.85rem;">
-          <div style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">3</div>
-          <div>On the same page click <strong>"Generate Token"</strong> (in the User Application Token section) → copy the access token. <em>It expires in ~8 hours.</em></div>
-        </div>
-        <div style="display:flex;gap:.85rem;">
-          <div style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">4</div>
-          <div>Also copy your <strong>API Account ID</strong> shown on that same page.</div>
-        </div>
-        <div style="display:flex;gap:.85rem;">
-          <div style="width:24px;height:24px;background:var(--accent);border-radius:50%;color:#fff;font-size:.72rem;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">5</div>
-          <div>Paste <strong>all three values</strong> into the fields above, click <strong>Save &amp; Test Connection</strong>, then go to Send for Signing.</div>
-        </div>
-      </div>
-    </div>
-  </div>
+    // ── Navigation ────────────────────────────────────────
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('section-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'envelopes') loadEnvelopes();
+    }
 
-</main>
-</div>
+    // ── Config ────────────────────────────────────────────
+    function updateBaseUrl() { /* env changed */ }
 
-<script>
-// ── Config state ──────────────────────────────────────
-let cfg = {
-  token: '',
-  integratorKey: '',
-  accountId: '',
-  env: 'demo',
-  returnUrl: 'https://example.com/signing-complete'
-};
+    async function saveConfig() {
+      cfg.token = document.getElementById('cfgToken').value.trim();
+      cfg.integratorKey = document.getElementById('cfgIntegratorKey').value.trim();
+      cfg.accountId = document.getElementById('cfgAccountId').value.trim();
+      cfg.env = document.getElementById('cfgEnv').value;
+      cfg.returnUrl = document.getElementById('cfgReturnUrl').value.trim();
 
-let pdfFile = null;
-let signerCount = 0;
-let lastEnvelopeId = null;
-let lastSigningUrl = null;
+      if (!cfg.token || !cfg.accountId || !cfg.integratorKey) {
+        showCfgAlert('error', 'Please fill in Access Token, Integrator Key, and Account ID.');
+        return;
+      }
 
-function baseUrl(){
-  return cfg.env === 'demo'
-    ? 'https://demo.docusign.net/restapi/v2.1'
-    : 'https://www.docusign.net/restapi/v2.1';
-}
+      showCfgAlert('info', 'Testing connection…');
 
-// ── Init ──────────────────────────────────────────────
-window.addEventListener('DOMContentLoaded', () => {
-  // Load from sessionStorage
-  const saved = sessionStorage.getItem('ds_cfg');
-  if(saved){
-    try{
-      Object.assign(cfg, JSON.parse(saved));
-      document.getElementById('cfgToken').value = cfg.token;
-      document.getElementById('cfgIntegratorKey').value = cfg.integratorKey || '';
-      document.getElementById('cfgAccountId').value = cfg.accountId;
-      document.getElementById('cfgEnv').value = cfg.env;
-      document.getElementById('cfgReturnUrl').value = cfg.returnUrl;
-      updateStatusDot(true);
-    }catch(e){}
-  }
-  addSigner(); // start with one signer row
-  setupDragDrop();
-});
+      try {
+        // DocuSign OAuth token is used as Bearer; integrator key is embedded in the token itself
+        // but must also be referenced via the X-DocuSign-Authentication header for some endpoints,
+        // or more commonly the token is just Bearer — the PARTNER_AUTHENTICATION_FAILED error
+        // usually means the token was generated from a different app. We test both styles.
+        const authHeader = `Bearer ${cfg.token}`;
 
-// ── Navigation ────────────────────────────────────────
-function showSection(name){
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('section-'+name).classList.add('active');
-  document.getElementById('nav-'+name).classList.add('active');
-  if(name === 'envelopes') loadEnvelopes();
-}
-
-// ── Config ────────────────────────────────────────────
-function updateBaseUrl(){ /* env changed */ }
-
-async function saveConfig(){
-  cfg.token = document.getElementById('cfgToken').value.trim();
-  cfg.integratorKey = document.getElementById('cfgIntegratorKey').value.trim();
-  cfg.accountId = document.getElementById('cfgAccountId').value.trim();
-  cfg.env = document.getElementById('cfgEnv').value;
-  cfg.returnUrl = document.getElementById('cfgReturnUrl').value.trim();
-
-  if(!cfg.token || !cfg.accountId || !cfg.integratorKey){
-    showCfgAlert('error','Please fill in Access Token, Integrator Key, and Account ID.');
-    return;
-  }
-
-  showCfgAlert('info','Testing connection…');
-
-  try {
-    // DocuSign OAuth token is used as Bearer; integrator key is embedded in the token itself
-    // but must also be referenced via the X-DocuSign-Authentication header for some endpoints,
-    // or more commonly the token is just Bearer — the PARTNER_AUTHENTICATION_FAILED error
-    // usually means the token was generated from a different app. We test both styles.
-    const authHeader = `Bearer ${cfg.token}`;
-
-    const res = await fetch(`${baseUrl()}/accounts/${cfg.accountId}`, {
-      headers: {
-        Authorization: authHeader,
-        Accept: 'application/json'
+        const res = await fetch(`${baseUrl()}/accounts/${cfg.accountId}`, {
+          headers: {
+            Authorization: authHeader,
+            XDocuSignAuthentication: {
+          Username: YOUR_EMAIL,
+          Password: YOUR_PASSWORD,
+          IntegratorKey: YOUR_INTEGRATOR_KEY
+        },
+          Accept: 'application/json',
+           
       }
     });
 
-    if(res.status === 401){
+    if (res.status === 401) {
       // Try to get a more specific error message
       const errBody = await res.text();
-      if(errBody.includes('PARTNER_AUTHENTICATION_FAILED')){
+      if (errBody.includes('PARTNER_AUTHENTICATION_FAILED')) {
         throw new Error('PARTNER_AUTHENTICATION_FAILED — your token was not generated from this Integrator Key\'s app. Go to Apps & Keys → select your app → Generate Token there.');
       }
       throw new Error('Invalid or expired access token (401). Re-generate the token from Apps & Keys.');
     }
-    if(res.status === 403) throw new Error('Access denied (403) — verify your Account ID.');
-    if(!res.ok){
+    if (res.status === 403) throw new Error('Access denied (403) — verify your Account ID.');
+    if (!res.ok) {
       const errBody = await res.text();
-      throw new Error(`API error ${res.status}: ${errBody.slice(0,200)}`);
+      throw new Error(`API error ${res.status}: ${errBody.slice(0, 200)}`);
     }
 
     const data = await res.json();
     sessionStorage.setItem('ds_cfg', JSON.stringify(cfg));
     updateStatusDot(true, data.account_name || '');
-    document.getElementById('accountIdDisplay').textContent = cfg.accountId.slice(0,8)+'…';
+    document.getElementById('accountIdDisplay').textContent = cfg.accountId.slice(0, 8) + '…';
     showCfgAlert('success', `✓ Connected to "${data.account_name || 'your account'}" successfully.`);
-  } catch(e){
-    updateStatusDot(false);
-    showCfgAlert('error', e.message);
-  }
+  } catch (e) {
+      updateStatusDot(false);
+      showCfgAlert('error', e.message);
+    }
 }
 
-function clearConfig(){
-  cfg = {token:'',integratorKey:'',accountId:'',env:'demo',returnUrl:'https://example.com/signing-complete'};
-  ['cfgToken','cfgIntegratorKey','cfgAccountId'].forEach(id => document.getElementById(id).value='');
-  document.getElementById('cfgEnv').value='demo';
-  document.getElementById('cfgReturnUrl').value=cfg.returnUrl;
-  sessionStorage.removeItem('ds_cfg');
-  updateStatusDot(false);
-  hideCfgAlert();
-}
+    function clearConfig() {
+      cfg = { token: '', integratorKey: '', accountId: '', env: 'demo', returnUrl: 'https://example.com/signing-complete' };
+      ['cfgToken', 'cfgIntegratorKey', 'cfgAccountId'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('cfgEnv').value = 'demo';
+      document.getElementById('cfgReturnUrl').value = cfg.returnUrl;
+      sessionStorage.removeItem('ds_cfg');
+      updateStatusDot(false);
+      hideCfgAlert();
+    }
 
-function showCfgAlert(type, msg){
-  const el = document.getElementById('cfgAlert');
-  const msgEl = document.getElementById('cfgAlertMsg');
-  el.className = 'alert show ' + (type==='error'?'alert-error':type==='success'?'alert-info':'alert-info');
-  msgEl.textContent = msg;
-}
-function hideCfgAlert(){ document.getElementById('cfgAlert').className = 'alert'; }
+    function showCfgAlert(type, msg) {
+      const el = document.getElementById('cfgAlert');
+      const msgEl = document.getElementById('cfgAlertMsg');
+      el.className = 'alert show ' + (type === 'error' ? 'alert-error' : type === 'success' ? 'alert-info' : 'alert-info');
+      msgEl.textContent = msg;
+    }
+    function hideCfgAlert() { document.getElementById('cfgAlert').className = 'alert'; }
 
-function updateStatusDot(ok, name=''){
-  const dot = document.getElementById('statusDot');
-  const txt = document.getElementById('statusText');
-  dot.className = 'status-dot ' + (ok ? 'live' : 'error');
-  txt.textContent = ok ? (name || 'Connected') : 'Not connected';
-}
+    function updateStatusDot(ok, name = '') {
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      dot.className = 'status-dot ' + (ok ? 'live' : 'error');
+      txt.textContent = ok ? (name || 'Connected') : 'Not connected';
+    }
 
-// ── File upload ───────────────────────────────────────
-function setupDragDrop(){
-  const zone = document.getElementById('uploadZone');
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault(); zone.classList.remove('drag-over');
-    const f = e.dataTransfer.files[0];
-    if(f) setFile(f);
-  });
-}
+    // ── File upload ───────────────────────────────────────
+    function setupDragDrop() {
+      const zone = document.getElementById('uploadZone');
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault(); zone.classList.remove('drag-over');
+        const f = e.dataTransfer.files[0];
+        if (f) setFile(f);
+      });
+    }
 
-function handleFile(e){ if(e.target.files[0]) setFile(e.target.files[0]); }
+    function handleFile(e) { if (e.target.files[0]) setFile(e.target.files[0]); }
 
-function setFile(f){
-  if(!f.name.toLowerCase().endsWith('.pdf')){
-    alert('Please upload a PDF file.'); return;
-  }
-  pdfFile = f;
-  document.getElementById('uploadZone').style.display = 'none';
-  const prev = document.getElementById('filePreview');
-  prev.classList.add('show');
-  document.getElementById('fileName').textContent = f.name;
-  document.getElementById('fileSize').textContent = formatBytes(f.size);
-  setStep(2);
-}
+    function setFile(f) {
+      if (!f.name.toLowerCase().endsWith('.pdf')) {
+        alert('Please upload a PDF file.'); return;
+      }
+      pdfFile = f;
+      document.getElementById('uploadZone').style.display = 'none';
+      const prev = document.getElementById('filePreview');
+      prev.classList.add('show');
+      document.getElementById('fileName').textContent = f.name;
+      document.getElementById('fileSize').textContent = formatBytes(f.size);
+      setStep(2);
+    }
 
-function removeFile(){
-  pdfFile = null;
-  document.getElementById('uploadZone').style.display = '';
-  document.getElementById('filePreview').classList.remove('show');
-  document.getElementById('pdfInput').value = '';
-  setStep(1);
-}
+    function removeFile() {
+      pdfFile = null;
+      document.getElementById('uploadZone').style.display = '';
+      document.getElementById('filePreview').classList.remove('show');
+      document.getElementById('pdfInput').value = '';
+      setStep(1);
+    }
 
-function formatBytes(b){
-  if(b < 1024) return b+'B';
-  if(b < 1048576) return (b/1024).toFixed(1)+'KB';
-  return (b/1048576).toFixed(2)+'MB';
-}
+    function formatBytes(b) {
+      if (b < 1024) return b + 'B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + 'KB';
+      return (b / 1048576).toFixed(2) + 'MB';
+    }
 
-// ── Signers ───────────────────────────────────────────
-function addSigner(){
-  signerCount++;
-  const idx = signerCount;
-  const list = document.getElementById('signersList');
-  const row = document.createElement('div');
-  row.className = 'signer-row';
-  row.id = 'signer-'+idx;
-  row.innerHTML = `
+    // ── Signers ───────────────────────────────────────────
+    function addSigner() {
+      signerCount++;
+      const idx = signerCount;
+      const list = document.getElementById('signersList');
+      const row = document.createElement('div');
+      row.className = 'signer-row';
+      row.id = 'signer-' + idx;
+      row.innerHTML = `
     <div class="field">
       <div class="signer-num">Signer ${idx}</div>
       <label>Full Name</label>
@@ -743,305 +1565,306 @@ function addSigner(){
     <button class="btn-remove-signer" onclick="removeSigner(${idx})" title="Remove signer">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>`;
-  list.appendChild(row);
-}
+      list.appendChild(row);
+    }
 
-function removeSigner(idx){
-  const row = document.getElementById('signer-'+idx);
-  if(row) row.remove();
-}
+    function removeSigner(idx) {
+      const row = document.getElementById('signer-' + idx);
+      if (row) row.remove();
+    }
 
-function getSigners(){
-  const rows = document.querySelectorAll('.signer-row');
-  const signers = [];
-  rows.forEach((row, i) => {
-    const idxMatch = row.id.match(/signer-(\d+)/);
-    if(!idxMatch) return;
-    const n = idxMatch[1];
-    const name = document.getElementById('sigName'+n)?.value.trim();
-    const email = document.getElementById('sigEmail'+n)?.value.trim();
-    if(name && email) signers.push({name, email, routingOrder: i+1, recipientId: String(i+1)});
-  });
-  return signers;
-}
+    function getSigners() {
+      const rows = document.querySelectorAll('.signer-row');
+      const signers = [];
+      rows.forEach((row, i) => {
+        const idxMatch = row.id.match(/signer-(\d+)/);
+        if (!idxMatch) return;
+        const n = idxMatch[1];
+        const name = document.getElementById('sigName' + n)?.value.trim();
+        const email = document.getElementById('sigEmail' + n)?.value.trim();
+        if (name && email) signers.push({ name, email, routingOrder: i + 1, recipientId: String(i + 1) });
+      });
+      return signers;
+    }
 
-// ── Step indicator ────────────────────────────────────
-function setStep(n){
-  for(let i=1;i<=3;i++){
-    const s = document.getElementById('step'+i);
-    s.className = 'step' + (i<n?' done':i===n?' active':'');
-  }
-  for(let i=1;i<=2;i++){
-    const l = document.getElementById('line'+i);
-    if(l) l.className = 'step-line' + (i<n?' done':'');
-  }
-}
-
-// ── Send envelope ─────────────────────────────────────
-async function sendEnvelope(){
-  hideSendAlert();
-
-  if(!cfg.token || !cfg.accountId || !cfg.integratorKey){
-    showSendAlert('error','Please configure your API credentials first (API Config tab) — Token, Integrator Key, and Account ID are all required.');
-    return;
-  }
-  if(!pdfFile){
-    showSendAlert('error','Please upload a PDF document.');
-    return;
-  }
-  const signers = getSigners();
-  if(signers.length === 0){
-    showSendAlert('error','Please add at least one signer with name and email.');
-    return;
-  }
-
-  setLoading(true);
-  setStep(3);
-
-  const authHeader = `Bearer ${cfg.token}`;
-  const wantEmbedded = document.getElementById('optEmbedded').checked;
-
-  try {
-    // 1. Convert PDF to base64
-    const b64 = await fileToBase64(pdfFile);
-
-    // 2. Build envelope — clientUserId MUST be set here if we want embedded signing later
-    const envelope = {
-      emailSubject: document.getElementById('emailSubject').value || 'Please sign this document',
-      emailBlurb: document.getElementById('emailBody').value || '',
-      documents: [{
-        documentBase64: b64,
-        name: pdfFile.name,
-        fileExtension: 'pdf',
-        documentId: '1'
-      }],
-      recipients: {
-        signers: signers.map(s => {
-          const signer = {
-            email: s.email,
-            name: s.name,
-            recipientId: s.recipientId,
-            routingOrder: s.routingOrder,
-            // clientUserId enables embedded signing — must be set at creation
-            ...(wantEmbedded ? { clientUserId: s.recipientId } : {}),
-            tabs: {
-              signHereTabs: [{
-                documentId: '1',
-                pageNumber: '1',
-                xPosition: '100',
-                yPosition: '700'
-              }],
-              dateSignedTabs: [{
-                documentId: '1',
-                pageNumber: '1',
-                xPosition: '300',
-                yPosition: '700'
-              }]
-            }
-          };
-          return signer;
-        })
-      },
-      status: document.getElementById('optEmailNotify').checked ? 'sent' : 'created'
-    };
-
-    // 3. Create envelope
-    const res = await fetch(`${baseUrl()}/accounts/${cfg.accountId}/envelopes`, {
-      method: 'POST',
-      headers: {
-        Authorization: authHeader,
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify(envelope)
-    });
-
-    if(!res.ok){
-      const errText = await res.text();
-      let errMsg = `API error ${res.status}`;
-      try {
-        // Try JSON first
-        const errJson = JSON.parse(errText);
-        errMsg = errJson.message || errJson.errorCode || errMsg;
-      } catch {
-        // Try extracting from XML (DocuSign sometimes returns XML errors)
-        const xmlMsg = errText.match(/<message>(.*?)<\/message>/i)?.[1];
-        const xmlCode = errText.match(/<errorCode>(.*?)<\/errorCode>/i)?.[1];
-        if(xmlCode || xmlMsg) errMsg = [xmlCode, xmlMsg].filter(Boolean).join(' — ');
+    // ── Step indicator ────────────────────────────────────
+    function setStep(n) {
+      for (let i = 1; i <= 3; i++) {
+        const s = document.getElementById('step' + i);
+        s.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
       }
-      throw new Error(errMsg);
+      for (let i = 1; i <= 2; i++) {
+        const l = document.getElementById('line' + i);
+        if (l) l.className = 'step-line' + (i < n ? ' done' : '');
+      }
     }
 
-    const envData = await res.json();
-    lastEnvelopeId = envData.envelopeId;
+    // ── Send envelope ─────────────────────────────────────
+    async function sendEnvelope() {
+      hideSendAlert();
 
-    // 4. Get embedded signing URL for the first signer (only works if clientUserId was set above)
-    let signingUrl = null;
-    if(wantEmbedded && signers.length > 0){
+      if (!cfg.token || !cfg.accountId || !cfg.integratorKey) {
+        showSendAlert('error', 'Please configure your API credentials first (API Config tab) — Token, Integrator Key, and Account ID are all required.');
+        return;
+      }
+      if (!pdfFile) {
+        showSendAlert('error', 'Please upload a PDF document.');
+        return;
+      }
+      const signers = getSigners();
+      if (signers.length === 0) {
+        showSendAlert('error', 'Please add at least one signer with name and email.');
+        return;
+      }
+
+      setLoading(true);
+      setStep(3);
+
+      const authHeader = `Bearer ${cfg.token}`;
+      const wantEmbedded = document.getElementById('optEmbedded').checked;
+
       try {
-        const vuRes = await fetch(
-          `${baseUrl()}/accounts/${cfg.accountId}/envelopes/${lastEnvelopeId}/views/recipient`,
-          {
-            method: 'POST',
-            headers: {
-              Authorization: authHeader,
-              'Content-Type': 'application/json',
-              Accept: 'application/json'
-            },
-            body: JSON.stringify({
-              returnUrl: cfg.returnUrl,
-              authenticationMethod: 'none',
-              email: signers[0].email,
-              userName: signers[0].name,
-              recipientId: signers[0].recipientId,
-              clientUserId: signers[0].recipientId  // must match what was set above
+        // 1. Convert PDF to base64
+        const b64 = await fileToBase64(pdfFile);
+
+        // 2. Build envelope — clientUserId MUST be set here if we want embedded signing later
+        const envelope = {
+          emailSubject: document.getElementById('emailSubject').value || 'Please sign this document',
+          emailBlurb: document.getElementById('emailBody').value || '',
+          documents: [{
+            documentBase64: b64,
+            name: pdfFile.name,
+            fileExtension: 'pdf',
+            documentId: '1'
+          }],
+          recipients: {
+            signers: signers.map(s => {
+              const signer = {
+                email: s.email,
+                name: s.name,
+                recipientId: s.recipientId,
+                routingOrder: s.routingOrder,
+                // clientUserId enables embedded signing — must be set at creation
+                ...(wantEmbedded ? { clientUserId: s.recipientId } : {}),
+                tabs: {
+                  signHereTabs: [{
+                    documentId: '1',
+                    pageNumber: '1',
+                    xPosition: '100',
+                    yPosition: '700'
+                  }],
+                  dateSignedTabs: [{
+                    documentId: '1',
+                    pageNumber: '1',
+                    xPosition: '300',
+                    yPosition: '700'
+                  }]
+                }
+              };
+              return signer;
             })
+          },
+          status: document.getElementById('optEmailNotify').checked ? 'sent' : 'created'
+        };
+
+        // 3. Create envelope
+        const res = await fetch(`${baseUrl()}/accounts/${cfg.accountId}/envelopes`, {
+          method: 'POST',
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify(envelope)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          let errMsg = `API error ${res.status}`;
+          try {
+            // Try JSON first
+            const errJson = JSON.parse(errText);
+            errMsg = errJson.message || errJson.errorCode || errMsg;
+          } catch {
+            // Try extracting from XML (DocuSign sometimes returns XML errors)
+            const xmlMsg = errText.match(/<message>(.*?)<\/message>/i)?.[1];
+            const xmlCode = errText.match(/<errorCode>(.*?)<\/errorCode>/i)?.[1];
+            if (xmlCode || xmlMsg) errMsg = [xmlCode, xmlMsg].filter(Boolean).join(' — ');
           }
-        );
-        if(vuRes.ok){
-          const vuData = await vuRes.json();
-          signingUrl = vuData.url;
-        } else {
-          const vuErr = await vuRes.text();
-          console.warn('Signing URL error:', vuErr);
+          throw new Error(errMsg);
         }
-      } catch(e){ console.warn('Signing URL failed:', e); }
+
+        const envData = await res.json();
+        lastEnvelopeId = envData.envelopeId;
+
+        // 4. Get embedded signing URL for the first signer (only works if clientUserId was set above)
+        let signingUrl = null;
+        if (wantEmbedded && signers.length > 0) {
+          try {
+            const vuRes = await fetch(
+              `${baseUrl()}/accounts/${cfg.accountId}/envelopes/${lastEnvelopeId}/views/recipient`,
+              {
+                method: 'POST',
+                headers: {
+                  Authorization: authHeader,
+                  'Content-Type': 'application/json',
+                  Accept: 'application/json'
+                },
+                body: JSON.stringify({
+                  returnUrl: cfg.returnUrl,
+                  authenticationMethod: 'none',
+                  email: signers[0].email,
+                  userName: signers[0].name,
+                  recipientId: signers[0].recipientId,
+                  clientUserId: signers[0].recipientId  // must match what was set above
+                })
+              }
+            );
+            if (vuRes.ok) {
+              const vuData = await vuRes.json();
+              signingUrl = vuData.url;
+            } else {
+              const vuErr = await vuRes.text();
+              console.warn('Signing URL error:', vuErr);
+            }
+          } catch (e) { console.warn('Signing URL failed:', e); }
+        }
+
+        showResult(envData, signers, signingUrl);
+        saveEnvelopeHistory(envData, signers);
+
+      } catch (e) {
+        showSendAlert('error', e.message);
+        setStep(2);
+      }
+
+      setLoading(false);
     }
 
-    showResult(envData, signers, signingUrl);
-    saveEnvelopeHistory(envData, signers);
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(',')[1]);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
 
-  } catch(e){
-    showSendAlert('error', e.message);
-    setStep(2);
-  }
+    function showResult(env, signers, signingUrl) {
+      document.getElementById('resultPanel').classList.add('show');
+      document.getElementById('resEnvelopeId').textContent = env.envelopeId;
+      document.getElementById('resStatus').textContent = env.status || 'sent';
+      document.getElementById('resCreated').textContent = new Date(env.statusDateTime || Date.now()).toLocaleString();
+      document.getElementById('resSigners').textContent = signers.map(s => s.name).join(', ');
 
-  setLoading(false);
-}
+      if (signingUrl) {
+        lastSigningUrl = signingUrl;
+        document.getElementById('signingUrlBox').style.display = '';
+        document.getElementById('signingUrlText').textContent = signingUrl;
+      }
 
-function fileToBase64(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result.split(',')[1]);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
+      document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
-function showResult(env, signers, signingUrl){
-  document.getElementById('resultPanel').classList.add('show');
-  document.getElementById('resEnvelopeId').textContent = env.envelopeId;
-  document.getElementById('resStatus').textContent = env.status || 'sent';
-  document.getElementById('resCreated').textContent = new Date(env.statusDateTime || Date.now()).toLocaleString();
-  document.getElementById('resSigners').textContent = signers.map(s=>s.name).join(', ');
+    function openSigningUrl() {
+      if (lastSigningUrl) window.open(lastSigningUrl, '_blank');
+    }
 
-  if(signingUrl){
-    lastSigningUrl = signingUrl;
-    document.getElementById('signingUrlBox').style.display = '';
-    document.getElementById('signingUrlText').textContent = signingUrl;
-  }
+    function resetForm() {
+      document.getElementById('resultPanel').classList.remove('show');
+      removeFile();
+      setStep(1);
+      lastEnvelopeId = null;
+      lastSigningUrl = null;
+      hideSendAlert();
+    }
 
-  document.getElementById('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-function openSigningUrl(){
-  if(lastSigningUrl) window.open(lastSigningUrl,'_blank');
-}
-
-function resetForm(){
-  document.getElementById('resultPanel').classList.remove('show');
-  removeFile();
-  setStep(1);
-  lastEnvelopeId = null;
-  lastSigningUrl = null;
-  hideSendAlert();
-}
-
-// ── Envelopes list ────────────────────────────────────
-async function loadEnvelopes(){
-  if(!cfg.token || !cfg.accountId){
-    document.getElementById('envelopeListWrap').innerHTML = `
+    // ── Envelopes list ────────────────────────────────────
+    async function loadEnvelopes() {
+      if (!cfg.token || !cfg.accountId) {
+        document.getElementById('envelopeListWrap').innerHTML = `
       <div class="empty-state"><p>Configure your API credentials first (API Config tab).</p></div>`;
-    return;
-  }
+        return;
+      }
 
-  document.getElementById('envelopeListWrap').innerHTML = `
+      document.getElementById('envelopeListWrap').innerHTML = `
     <div class="empty-state"><p>Loading…</p></div>`;
 
-  try {
-    const from = new Date(Date.now() - 30*24*60*60*1000).toISOString().slice(0,10);
-    const res = await fetch(
-      `${baseUrl()}/accounts/${cfg.accountId}/envelopes?from_date=${from}&order_by=created&order=desc`,
-      { headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/json' } }
-    );
-    if(!res.ok) throw new Error(`API error ${res.status}`);
-    const data = await res.json();
-    const envelopes = data.envelopes || [];
+      try {
+        const from = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const res = await fetch(
+          `${baseUrl()}/accounts/${cfg.accountId}/envelopes?from_date=${from}&order_by=created&order=desc`,
+          { headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/json' } }
+        );
+        if (!res.ok) throw new Error(`API error ${res.status}`);
+        const data = await res.json();
+        const envelopes = data.envelopes || [];
 
-    if(envelopes.length === 0){
-      document.getElementById('envelopeListWrap').innerHTML = `
+        if (envelopes.length === 0) {
+          document.getElementById('envelopeListWrap').innerHTML = `
         <div class="empty-state">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z"/><line x1="2" y1="14" x2="22" y2="14"/></svg>
           <p>No envelopes found in the last 30 days.</p>
         </div>`;
-      return;
-    }
+          return;
+        }
 
-    const list = document.createElement('div');
-    list.className = 'envelope-list';
-    envelopes.forEach(env => {
-      const item = document.createElement('div');
-      item.className = 'envelope-item';
-      const statusClass = env.status === 'completed' ? 'completed' : env.status === 'voided' ? 'voided' : 'sent';
-      item.innerHTML = `
+        const list = document.createElement('div');
+        list.className = 'envelope-list';
+        envelopes.forEach(env => {
+          const item = document.createElement('div');
+          item.className = 'envelope-item';
+          const statusClass = env.status === 'completed' ? 'completed' : env.status === 'voided' ? 'voided' : 'sent';
+          item.innerHTML = `
         <div class="envelope-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B988F" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         </div>
         <div>
           <div class="envelope-subject">${escHtml(env.emailSubject || 'No subject')}</div>
           <div class="envelope-id">${env.envelopeId}</div>
-          <div style="font-size:.72rem;color:var(--ink3);margin-top:.15rem;">${new Date(env.createdDateTime).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})}</div>
+          <div style="font-size:.72rem;color:var(--ink3);margin-top:.15rem;">${new Date(env.createdDateTime).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         </div>
         <span class="env-status ${statusClass}">${env.status}</span>`;
-      list.appendChild(item);
-    });
-    document.getElementById('envelopeListWrap').innerHTML = '';
-    document.getElementById('envelopeListWrap').appendChild(list);
-  } catch(e){
-    document.getElementById('envelopeListWrap').innerHTML = `
+          list.appendChild(item);
+        });
+        document.getElementById('envelopeListWrap').innerHTML = '';
+        document.getElementById('envelopeListWrap').appendChild(list);
+      } catch (e) {
+        document.getElementById('envelopeListWrap').innerHTML = `
       <div class="empty-state"><p style="color:var(--red)">Error: ${escHtml(e.message)}</p></div>`;
-  }
-}
+      }
+    }
 
-// ── History ───────────────────────────────────────────
-function saveEnvelopeHistory(env, signers){
-  try {
-    const history = JSON.parse(sessionStorage.getItem('ds_history') || '[]');
-    history.unshift({envelopeId:env.envelopeId,status:env.status,signers:signers.map(s=>s.name),created:Date.now()});
-    sessionStorage.setItem('ds_history', JSON.stringify(history.slice(0,20)));
-  }catch(e){}
-}
+    // ── History ───────────────────────────────────────────
+    function saveEnvelopeHistory(env, signers) {
+      try {
+        const history = JSON.parse(sessionStorage.getItem('ds_history') || '[]');
+        history.unshift({ envelopeId: env.envelopeId, status: env.status, signers: signers.map(s => s.name), created: Date.now() });
+        sessionStorage.setItem('ds_history', JSON.stringify(history.slice(0, 20)));
+      } catch (e) { }
+    }
 
-// ── UI helpers ────────────────────────────────────────
-function setLoading(v){
-  const btn = document.getElementById('sendBtn');
-  const sp = document.getElementById('sendSpinner');
-  const ic = document.getElementById('sendIcon');
-  btn.disabled = v;
-  sp.classList.toggle('show', v);
-  ic.style.display = v ? 'none' : '';
-  btn.childNodes[btn.childNodes.length-1].textContent = v ? ' Sending…' : ' Send Envelope';
-}
+    // ── UI helpers ────────────────────────────────────────
+    function setLoading(v) {
+      const btn = document.getElementById('sendBtn');
+      const sp = document.getElementById('sendSpinner');
+      const ic = document.getElementById('sendIcon');
+      btn.disabled = v;
+      sp.classList.toggle('show', v);
+      ic.style.display = v ? 'none' : '';
+      btn.childNodes[btn.childNodes.length - 1].textContent = v ? ' Sending…' : ' Send Envelope';
+    }
 
-function showSendAlert(type, msg){
-  const el = document.getElementById('sendAlert');
-  el.className = 'alert show alert-' + (type==='error'?'error':'info');
-  document.getElementById('sendAlertMsg').textContent = msg;
-  el.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function hideSendAlert(){ document.getElementById('sendAlert').className = 'alert'; }
+    function showSendAlert(type, msg) {
+      const el = document.getElementById('sendAlert');
+      el.className = 'alert show alert-' + (type === 'error' ? 'error' : 'info');
+      document.getElementById('sendAlertMsg').textContent = msg;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function hideSendAlert() { document.getElementById('sendAlert').className = 'alert'; }
 
-function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-</script>
+    function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  </script>
 </body>
+
 </html>
